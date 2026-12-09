@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Maintenance Reporter</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    nav { display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: .5rem; }
+    nav .spacer { flex: 1; }
+    .flash { background: #fff3cd; border: 1px solid #e0c36a; padding: .5rem 1rem; margin: .5rem 0; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
+    label { display: block; margin-top: .8rem; }
+    input, select, textarea { width: 100%; padding: .4rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: .5rem 1rem; cursor: pointer; }
+    .badge { padding: 2px 8px; border-radius: 10px; background: #e8eefc; }
+    .badge-urgent { background: #f8d7da; color: #842029; font-weight: bold; }
+    .badge-normal { background: #e8eefc; }
+    .badge-low { background: #e2e3e5; color: #41464b; }
+    .badge-overdue { background: #c0392b; color: #fff; font-weight: bold; }
+    tr.overdue { background: #fdecea; }
+    .ticket-photo { max-width: 100%; border: 1px solid #ccc; border-radius: 6px; margin-top: .5rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <strong>Campus Maintenance</strong>
+    {% if g.user %}
+      <a href="{{ url_for('index') }}">Tickets</a>
+      {% if g.user.role == 'reporter' %}<a href="{{ url_for('new_ticket') }}">Report a problem</a>{% endif %}
+      <span class="spacer"></span>
+      <span>{{ g.user.username }} ({{ g.user.role }})</span>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    {% endif %}
+  </nav>
+  {% for message in get_flashed_messages() %}<div class="flash">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</body>
+</html>

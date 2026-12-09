@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Report a problem</h1>
+<form method="post" enctype="multipart/form-data">
+  <label>Title <input name="title" value="{{ form.get('title', '') }}"></label>
+  <label>Category
+    <select name="category">
+      {% for c in categories %}<option {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Building <input name="building" value="{{ form.get('building', '') }}"></label>
+  <label>Room <input name="room" value="{{ form.get('room', '') }}"></label>
+  <label>Description <textarea name="description" rows="4">{{ form.get('description', '') }}</textarea></label>
+  <label>Photo (optional, JPG or PNG, max 5MB) <input type="file" name="photo" accept=".jpg,.jpeg,.png"></label>
+  <button type="submit">Submit</button>
+</form>
+{% endblock %}

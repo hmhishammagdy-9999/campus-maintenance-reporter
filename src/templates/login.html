@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Log in</h1>
+<p>Demo app with test users only. Pick a user:</p>
+<form method="post">
+  <label>Username
+    <select name="username">
+      {% for user in users %}<option value="{{ user.username }}">{{ user.username }} ({{ user.role }})</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}
