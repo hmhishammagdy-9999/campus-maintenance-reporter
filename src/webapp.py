@@ -99,32 +99,32 @@ def create_app(config=None):
         return render_template("login.html", users=users)
 
     @app.route("/logout")
-def logout():
+    def logout():
         session.clear()
         return redirect(url_for("login"))
 
-@app.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        if not username:
-            flash("Please choose a username.")
-        else:
-            database = db.get_db()
-            existing = database.execute(
-                "SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-            if existing is not None:
-                flash("That username is already taken.")
+    @app.route("/register", methods=["GET", "POST"])
+    def register():
+        if request.method == "POST":
+            username = request.form.get("username", "").strip()
+            if not username:
+                flash("Please choose a username.")
             else:
-                cursor = database.execute(
-                    "INSERT INTO users (username, role) VALUES (?, 'reporter')",
-                    (username,))
-                database.commit()
-                session.clear()
-                session["user_id"] = cursor.lastrowid
-                flash(f"Welcome, {username}! Your reporter account is ready.")
-                return redirect(url_for("index"))
-    return render_template("register.html")
+                database = db.get_db()
+                existing = database.execute(
+                    "SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+                if existing is not None:
+                    flash("That username is already taken.")
+                else:
+                    cursor = database.execute(
+                        "INSERT INTO users (username, role) VALUES (?, 'reporter')",
+                        (username,))
+                    database.commit()
+                    session.clear()
+                    session["user_id"] = cursor.lastrowid
+                    flash(f"Welcome, {username}! Your reporter account is ready.")
+                    return redirect(url_for("index"))
+        return render_template("register.html")
         
     @app.route("/")
     @login_required
