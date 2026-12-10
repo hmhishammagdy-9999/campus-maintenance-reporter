@@ -11,4 +11,4 @@ Show the deployed app to 3 real people and write what they actually said. Do not
 |---|---|---|---|---|---|---|---|
 | 1 | | | Mohamed Osama | | | | |
 | 2 | | | Hisham Magdy | | | | |
-| 3 | | | Mahmoud Ashour | | | | |
+| 3 | 2026-12-10 | University student (fellow student, outside the team) | Mahmoud Ashour | Looked through the live site (reporter view) on Mahmoud's device | "كل حاجة والتجربة كويسة وجميلة" (Everything is fine and the experience is good and nice) — no problems reported | 5 | None — no change requested |
