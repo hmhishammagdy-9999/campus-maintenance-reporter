@@ -1,34 +1,57 @@
-# خطة النشر على Render — Campus Maintenance Reporter
-**المسؤول: Mahmoud Ashour (CI/CD) · Team 14 · الإصدار المستهدف: v1.0 — نهاية Sprint 1 / Sprint 4**
+# خطة النشر على PythonAnywhere — Campus Maintenance Reporter
+**المسؤول: Mahmoud Ashour (CI/CD) · Team 14 · Sprint 2 — CMR-25**
 
-## الحالة الحالية (10 ديسمبر 2026)
-- التطبيق جاهز للنشر: `Dockerfile` موجود في جذر الريبو وشغال (gunicorn على `0.0.0.0:${PORT}`، والـ `/health` بيرد `{"status":"ok"}` — تم التحقق محليًا).
-- CI أخضر على `main` (اختبارات + Lint + Behave).
-- حساب Render اتعمل واتسجل دخوله بـ GitHub، وفورم الخدمة اتظبطت بالكامل مرة — **لكن النشر واقف على خطوة واحدة**: Render بيطلب إضافة كارت بنكي للتحقق حتى على الخطة المجانية (تعليق مؤقت 1$ بيتحرر فورًا، والخدمة المجانية مش بتتخصم).
-- القرار المطلوب من التيم/صاحب الحساب قبل النشر: إضافة الكارت، أو الاكتفاء بالـ Dockerised deployment (الـ Brief بيقبل "deployed **or** Dockerised").
+> تحديث Sprint 2: منصة النشر النهائية هي **PythonAnywhere** (بدل Render).
+> الموقع **لايف الآن**: https://mahmoud1425.pythonanywhere.com
 
-## إعدادات الخدمة (متجربة ومتظبطة)
+## الحالة الحالية (متحقق منها)
+- الموقع شغال على حساب PythonAnywhere الخاص بصاحب الريبو (`mahmoud1425`).
+- الـ `/health` بيرد `{"status":"ok"}` وصفحة تسجيل الدخول بتفتح (HTTP 200) — تم التحقق في Sprint 2.
+- الكود المنشور هو `main` بعد إقفال Sprint 1 (18/18 قصة Done، وCI أخضر).
+- قاعدة البيانات SQLite على نظام ملفات PythonAnywhere — البيانات **بتفضل موجودة** بين عمليات إعادة النشر (على عكس حاويات Render).
+
+## إعدادات الويب آب (PythonAnywhere > Web)
 | الإعداد | القيمة |
 |---|---|
-| Service type | Web Service |
-| Source | GitHub repo: `mahmoud1425/campus-maintenance-reporter` (أو Fork الناشر) |
-| Branch | `main` (بعد دمج كل PRs الـ Sprint) |
-| Runtime | Docker (بيتكشف تلقائيًا من الـ Dockerfile) |
-| Instance type | Free — 0.1 CPU / 512 MB |
-| Environment variables | لا شيء إجباري (`SECRET_KEY` و `DATABASE` ليهم قيم افتراضية في الكود) |
-| Health check path | `/health` |
+| Source code | `~/campus-maintenance-reporter` (Clone من GitHub) |
+| Working directory | `~/campus-maintenance-reporter/src` |
+| WSGI configuration file | `/var/www/mahmoud1425_pythonanywhere_com_wsgi.py` |
+| Virtualenv | بيئة فيها متطلبات `requirements.txt` (`pip install -r requirements.txt`) |
+| Python version | 3.11 |
 
-## خطوات النشر (يوم الإصدار)
-1. التأكد إن CI على `main` أخضر وكل PRs الـ Sprint مدموجة.
-2. Render Dashboard > New > Web Service > اختيار الريبو والـ Branch = `main`.
-3. تأكيد Runtime = Docker والخطة Free، وإضافة الكارت لو اتطلب للتحقق.
-4. Deploy ومتابعة الـ Build log لحد ما الحالة تبقى **Live**.
-5. التحقق: فتح اللينك العام، ثم `/health`، ثم تسجيل الدخول بحساب تجريبي وعمل بلاغ ومتابعته لحد Fixed (نفس رحلة الـ Demo).
-6. تحديث سطر **Live app** في `README.md` باللينك العام (PR منفصل باسم Mahmoud Ashour).
-7. إصدار **v1.0**: من GitHub > Releases > Create release — Tag = `v1.0` على `main` بعد خطوة 5، وعنوانه "Campus Maintenance Reporter v1.0" مع ملخص قصص الـ MVP اللي دخلت.
-8. تحديث Jira: ربط لينك النشر بتعليق على قصص الـ Sprint وإعلان اللينك في جروب التيم.
+محتوى ملف الـ WSGI:
+```python
+import sys
+
+path = "/home/mahmoud1425/campus-maintenance-reporter/src"
+if path not in sys.path:
+    sys.path.append(path)
+
+from webapp import create_app
+
+application = create_app()
+```
+
+## خطوات الإعداد من الصفر (لو اتعمل حساب جديد)
+1. من **Consoles > Bash**: `git clone https://github.com/mahmoud1425/campus-maintenance-reporter.git`
+2. إنشاء Virtualenv وتثبيت المتطلبات: `pip install -r campus-maintenance-reporter/requirements.txt`
+3. من تاب **Web**: Add a new web app > Manual configuration > Python 3.11.
+4. ضبط Source code و Working directory و Virtualenv زي الجدول فوق.
+5. تعديل ملف الـ WSGI بالمحتوى اللي فوق.
+6. **Reload** الويب آب، ثم التحقق: فتح الموقع + `/health` + تسجيل دخول تجريبي.
+
+## إعادة النشر بعد تحديث الكود (Redeploy)
+1. التأكد إن CI على `main` أخضر وكل PRs مدموجة.
+2. من Bash console: `cd ~/campus-maintenance-reporter && git pull`
+3. لو فيه متطلبات جديدة: `pip install -r requirements.txt`
+4. من تاب **Web**: دوس **Reload**.
+5. التحقق من جديد: `/health` + صفحة الدخول + بلاغ تجريبي.
+
+## إصدار v1.0 (CMR-29)
+- بعد التحقق إن الموقع شغال: من GitHub > Releases > Create a new release.
+- Tag = `v1.0` على `main`، والعنوان: "Campus Maintenance Reporter v1.0"، والوصف: ملخص قصص الـ MVP (18 قصة Sprint 1) + لينك الموقع اللايف.
 
 ## ملاحظات تشغيل
-- الخطة المجانية بتنام بعد الخمول — أول فتح بعد النوم بياخد لحد دقيقة. يوم الـ Demo: افتح اللينك قبل العرض بـ 5 دقائق.
-- قاعدة البيانات SQLite محلية جوه الحاوية — البيانات بتتصفر مع كل إعادة نشر. دي نسخة Demo ببيانات تجريبية بس، فده مقبول ومذكور في الـ README.
-- الرجوع (Rollback): من Render > الخدمة > Deploys > اختار آخر Deploy ناجح واعمل Rollback، أو أعد نشر آخر Commit أخضر على `main`.
+- حسابات PythonAnywhere المجانية: الويب آب ليه تاريخ انتهاء (3 شهور) وبيحتاج تجديد من تاب Web قبل ما يخلص — حط تذكير قبل ميعاد الـ Demo.
+- يوم الـ Demo: اعمل Reload وافتح الموقع قبل العرض للتأكد إنه صاحي.
+- البيانات تجريبية بس (Test data only) — حسابات الديمو في الـ README.
