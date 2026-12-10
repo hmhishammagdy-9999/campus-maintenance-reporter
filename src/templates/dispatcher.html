@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dispatcher board</h1>
+<p>Urgent first, then oldest first. Only a Dispatcher can assign or set priority.</p>
+{% if not tickets %}<p>No tickets yet.</p>{% else %}
+<table>
+  <tr><th>#</th><th>Title</th><th>Building / Room</th><th>Status</th><th>Priority</th><th>Reporter</th><th>Technician</th><th>Assign</th><th>Set priority</th></tr>
+  {% for t in tickets %}
+  <tr{% if t.priority == 'Urgent' %} style="background:#fdecea;"{% endif %}>
+    <td>{{ t.id }}</td>
+    <td><a href="{{ url_for('ticket_detail', ticket_id=t.id) }}">{{ t.title }}</a>
+      {% if t.overdue %}<span class="badge badge-overdue">OVERDUE</span>{% endif %}</td>
+    <td>{{ t.building }} / {{ t.room }}</td>
+    <td>{{ t.status }}</td>
+    <td><strong>{{ t.priority }}</strong></td>
+    <td>{{ t.reporter_name }}</td>
+    <td>{{ t.technician_name or "-" }}</td>
+    <td>
+      <form method="post" action="{{ url_for('assign', ticket_id=t.id) }}">
+        <select name="technician_id">
+          {% for tech in technicians %}
+          <option value="{{ tech.id }}" {% if t.technician_name == tech.username %}selected{% endif %}>{{ tech.username }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Assign</button>
+      </form>
+    </td>
+    <td>
+      <form method="post" action="{{ url_for('set_priority', ticket_id=t.id) }}">
+        <select name="priority">
+          {% for p in priorities %}
+          <option {% if t.priority == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Save</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

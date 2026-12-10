@@ -2,8 +2,8 @@ import os
 from datetime import datetime, timezone
 from functools import wraps
 
-from flask import (Flask, abort, flash, g, redirect, render_template, request,
-                   send_from_directory, session, url_for)
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
+                   request, send_from_directory, session, url_for)
 from werkzeug.utils import secure_filename
 
 import db
@@ -73,6 +73,12 @@ def create_app(config=None):
             ticket, datetime.now(timezone.utc).replace(tzinfo=None))
         return ticket
 
+    def record_history(database, ticket_id, actor_id, action, note):
+        """Hisham — US-09/US-08: every assign and priority change is recorded."""
+        database.execute(
+            "INSERT INTO ticket_history (ticket_id, actor_id, action, note)"
+            " VALUES (?, ?, ?, ?)", (ticket_id, actor_id, action, note))
+
     @app.route("/health")
     def health():
         return {"status": "ok"}
@@ -122,6 +128,36 @@ def create_app(config=None):
         return render_template("tickets.html", tickets=tickets,
                                statuses=rules.STATUSES,
                                status_filter=status_filter)
+
+    @app.route("/technicians", methods=["GET"])
+    @login_required
+    def list_technicians():
+        """Hisham — US-09: JSON list for the assign dropdown."""
+        rows = db.get_db().execute(
+            "SELECT id, username FROM users WHERE role = 'technician' ORDER BY username"
+        ).fetchall()
+        return jsonify([{"id": r["id"], "name": r["username"],
+                         "username": r["username"]} for r in rows])
+
+    @app.route("/dispatcher", methods=["GET"])
+    @role_required("dispatcher")
+    def dispatcher_board():
+        """Hisham — US-09/US-08: Dispatcher board, Urgent first, then oldest first."""
+        rows = db.get_db().execute(
+            """SELECT t.*, r.username AS reporter_name,
+                      tech.username AS technician_name
+               FROM tickets t
+               JOIN users r ON r.id = t.reporter_id
+               LEFT JOIN users tech ON tech.id = t.technician_id"""
+        ).fetchall()
+        tickets = [with_overdue(row) for row in rows]
+        # Urgent first, then oldest first (Hisham's scenario; index keeps newest first).
+        tickets.sort(key=lambda t: (rules.priority_weight(t["priority"]), t["created_at"]))
+        technicians = db.get_db().execute(
+            "SELECT id, username FROM users WHERE role = 'technician' ORDER BY username"
+        ).fetchall()
+        return render_template("dispatcher.html", tickets=tickets,
+                               technicians=technicians, priorities=rules.PRIORITIES)
 
     @app.route("/tickets/new", methods=["GET", "POST"])
     @role_required("reporter")
@@ -184,8 +220,14 @@ def create_app(config=None):
         if role == "dispatcher" and ticket["status"] == "New":
             technicians = db.get_db().execute(
                 "SELECT * FROM users WHERE role = 'technician'").fetchall()
+        history = db.get_db().execute(
+            """SELECT h.*, u.username AS actor_name FROM ticket_history h
+               LEFT JOIN users u ON u.id = h.actor_id
+               WHERE h.ticket_id = ? ORDER BY h.created_at ASC, h.id ASC""",
+            (ticket_id,)).fetchall()
         return render_template("ticket.html", ticket=with_overdue(ticket),
                                technicians=technicians, priorities=rules.PRIORITIES,
+                               history=history,
                                next_status=rules.next_status(ticket["status"]))
 
     @app.route("/tickets/<int:ticket_id>/assign", methods=["POST"])
@@ -193,20 +235,30 @@ def create_app(config=None):
     def assign(ticket_id):
         ticket = get_ticket_or_404(ticket_id)
         database = db.get_db()
-        technician = database.execute(
-            "SELECT * FROM users WHERE id = ?",
-            (request.form.get("technician_id", type=int),)).fetchone()
+        data = request.get_json(silent=True) or {}
+        tech_id = data.get("technician_id") or request.form.get("technician_id", type=int)
+        technician = None
+        if tech_id is not None:
+            technician = database.execute(
+                "SELECT * FROM users WHERE id = ?", (tech_id,)).fetchone()
         try:
             if technician is None:
                 raise rules.RuleError("Please choose a technician.")
             rules.check_assignment(ticket["status"], technician["role"])
         except rules.RuleError as error:
+            if request.is_json or data:
+                return jsonify({"error": str(error)}), 400
             flash(str(error))
         else:
             database.execute(
                 "UPDATE tickets SET technician_id = ?, status = 'Assigned' WHERE id = ?",
                 (technician["id"], ticket_id))
+            record_history(database, ticket_id, g.user["id"], "Assigned",
+                           f"Assigned to {technician['username']} (ID {technician['id']})")
             database.commit()
+            if request.is_json or data:
+                return jsonify({"ok": True, "ticket_id": ticket_id,
+                                "technician_id": technician["id"], "status": "Assigned"})
             flash(f"Ticket assigned to {technician['username']}.")
         return redirect(url_for("ticket_detail", ticket_id=ticket_id))
 
@@ -214,16 +266,23 @@ def create_app(config=None):
     @role_required("dispatcher")
     def set_priority(ticket_id):
         get_ticket_or_404(ticket_id)
-        priority = request.form.get("priority", "")
+        data = request.get_json(silent=True) or {}
+        priority = data.get("priority") or request.form.get("priority", "")
         try:
             rules.check_priority(priority)
         except rules.RuleError as error:
+            if request.is_json or data:
+                return jsonify({"error": str(error)}), 400
             flash(str(error))
         else:
             database = db.get_db()
             database.execute("UPDATE tickets SET priority = ? WHERE id = ?",
                              (priority, ticket_id))
+            record_history(database, ticket_id, g.user["id"], "Priority changed",
+                           f"Priority set to {priority}")
             database.commit()
+            if request.is_json or data:
+                return jsonify({"ok": True, "ticket_id": ticket_id, "priority": priority})
             flash(f"Priority set to {priority}.")
         return redirect(url_for("ticket_detail", ticket_id=ticket_id))
 
