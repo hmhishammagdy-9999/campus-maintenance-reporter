@@ -112,7 +112,16 @@ def create_app(config=None):
             rows = db.get_db().execute(query).fetchall()
         tickets = [with_overdue(row) for row in rows]
         tickets.sort(key=lambda t: (rules.priority_weight(t["priority"]), -t["id"]))
-        return render_template("tickets.html", tickets=tickets)
+        # CMR-13 (US-08): filter the list by status, e.g. /?status=Fixed.
+        # An unknown status is ignored, so the full list is shown.
+        status_filter = request.args.get("status", "").strip()
+        if status_filter in rules.STATUSES:
+            tickets = [t for t in tickets if t["status"] == status_filter]
+        else:
+            status_filter = ""
+        return render_template("tickets.html", tickets=tickets,
+                               statuses=rules.STATUSES,
+                               status_filter=status_filter)
 
     @app.route("/tickets/new", methods=["GET", "POST"])
     @role_required("reporter")

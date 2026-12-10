@@ -106,6 +106,16 @@ def step_open_list(context):
     context.response = context.client.get("/")
 
 
+@when('I filter the ticket list by status "{status}"')
+def step_filter_list(context, status):
+    context.response = context.client.get(f"/?status={status}")
+
+
+@then('the filtered list shows "{title}"')
+def step_filtered_list(context, title):
+    assert title in context.response.get_data(as_text=True)
+
+
 @then('I see the message "{message}"')
 def step_message(context, message):
     assert message in context.response.get_data(as_text=True)
