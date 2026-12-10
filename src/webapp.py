@@ -125,7 +125,7 @@ def create_app(config=None):
                     flash(f"Welcome, {username}! Your reporter account is ready.")
                     return redirect(url_for("index"))
         return render_template("register.html")
-        
+
     @app.route("/")
     @login_required
     def index():
