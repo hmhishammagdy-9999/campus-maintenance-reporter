@@ -53,8 +53,9 @@ pytest --cov=src --cov-fail-under=80                 # unit + app tests (TDD)
 behave                                               # Gherkin scenarios (BDD)
 ```
 
-## Deploy (Render, free)
-New > Web Service > connect this repo > Runtime: Docker > deploy. Copy the URL into this README.
+## Deploy (PythonAnywhere, free)
+The app is live at https://mahmoud1425.pythonanywhere.com — see
+`docs/project/deployment-plan.md` for the setup and redeploy steps.
 
 ## Structure
 `src/` app code · `tests/` unit tests · `features/` Gherkin + steps ·
