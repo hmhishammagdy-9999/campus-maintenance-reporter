@@ -42,4 +42,15 @@
   <button type="submit">Move to "{{ next_status }}"</button>
 </form>
 {% endif %}
+
+<h2>History</h2>
+{% if history %}
+<ul>
+  {% for h in history %}
+  <li>{{ h.created_at }} — {{ h.actor_name or "system" }}: <strong>{{ h.action }}</strong> — {{ h.note }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No history yet.</p>
+{% endif %}
 {% endblock %}
