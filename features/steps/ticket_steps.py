@@ -135,3 +135,11 @@ def step_list(context, title):
 @then('the ticket list does not show "{text}"')
 def step_list_without(context, text):
     assert text not in context.response.get_data(as_text=True)
+
+@when('I open ticket "{title}"')
+def step_open_ticket(context, title):
+    context.response = context.client.get(f"/tickets/{context.tickets[title]}")
+
+@then('I am blocked with status {code:d}')
+def step_blocked(context, code):
+    assert context.response.status_code == code
