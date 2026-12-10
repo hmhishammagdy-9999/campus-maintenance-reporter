@@ -160,3 +160,9 @@ def step_open_ticket(context, title):
 @then('I am blocked with status {code:d}')
 def step_blocked(context, code):
     assert context.response.status_code == code
+
+
+@then('the ticket list shows "{first}" before "{second}"')
+def step_list_order(context, first, second):
+    page = context.client.get("/").get_data(as_text=True)
+    assert page.index(first) < page.index(second)
