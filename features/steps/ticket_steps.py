@@ -11,9 +11,9 @@ def user_id(context, username):
 
 
 def insert_ticket(context, title, status="New", technician=None, priority="Normal",
-                  age_hours=0):
+                  age_hours=0, reporter="mohamed_osama"):
     import db
-    reporter = user_id(context, "mohamed_osama")
+    reporter = user_id(context, reporter)
     technician_id = user_id(context, technician) if technician else None
     created_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=age_hours)
     with context.app.app_context():
@@ -46,6 +46,11 @@ def step_login(context, username):
 @given('a new ticket "{title}" exists')
 def step_new_ticket(context, title):
     insert_ticket(context, title)
+
+
+@given('a ticket "{title}" was reported by "{username}"')
+def step_ticket_reported_by(context, title, username):
+    insert_ticket(context, title, reporter=username)
 
 
 @given('an urgent ticket "{title}" was reported {hours:d} hours ago')
