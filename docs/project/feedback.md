@@ -17,4 +17,4 @@ Show the deployed app to 3 real people and write what they actually said. Do not
 |---|---|---|---|---|---|---|---|
 | 1 | | | Mohamed Osama | | | | |
 | 2 | 2026-12-09 | Mohamed Omar — Hisham's cousin, real user outside the team | Hisham Magdy | Live site as Reporter, created a ticket with an image | "soo easy" | 5 | |
-| 3 | | | Mahmoud Ashour | | | | |
+| 3 | 2026-12-10 | University student (fellow student, outside the team) | Mahmoud Ashour | Looked through the live site (reporter view) on Mahmoud's device | "كل حاجة والتجربة كويسة وجميلة" (Everything is fine and the experience is good and nice) — no problems reported | 5 | None — no change requested |

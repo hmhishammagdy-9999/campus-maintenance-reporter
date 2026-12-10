@@ -166,3 +166,9 @@ def step_blocked(context, code):
 def step_list_order(context, first, second):
     page = context.client.get("/").get_data(as_text=True)
     assert page.index(first) < page.index(second)
+
+
+@when('I register a new reporter account "{username}"')
+def step_register(context, username):
+    context.response = context.client.post(
+        "/register", data={"username": username}, follow_redirects=True)

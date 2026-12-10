@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Create your reporter account</h1>
+<form method="post">
+  <label>Choose a username
+    <input name="username" required>
+  </label>
+  <p>New accounts are created as <strong>Reporter</strong> accounts.</p>
+  <button type="submit">Create account</button>
+</form>
+<p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+{% endblock %}
