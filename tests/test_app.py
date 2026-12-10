@@ -83,19 +83,19 @@ def test_reporter_cannot_see_other_reporters_ticket(client):
 
 
 def test_dispatcher_sees_all_tickets(client):
-  # CMR-14 (US-09): dispatcher sees every reporter's tickets.
-  login(client, "mohamed_osama")
-  create_ticket(client, title="Broken light here")
-  client.get("/logout")
-  login(client, "mahmoud_ashour")
-  create_ticket(client, title="Leaking tap here")
-  client.get("/logout")
-  login(client, "mahmoud")
-  page = client.get("/").data
-  assert b"Broken light here" in page
-  assert b"Leaking tap here" in page
-  assert client.get("/tickets/1").status_code == 200
-  assert client.get("/tickets/2").status_code == 200
+    # CMR-14 (US-09): dispatcher sees every reporter's tickets.
+    login(client, "mohamed_osama")
+    create_ticket(client, title="Broken light here")
+    client.get("/logout")
+    login(client, "mahmoud_ashour")
+    create_ticket(client, title="Leaking tap here")
+    client.get("/logout")
+    login(client, "mahmoud")
+    page = client.get("/").data
+    assert b"Broken light here" in page
+    assert b"Leaking tap here" in page
+    assert client.get("/tickets/1").status_code == 200
+    assert client.get("/tickets/2").status_code == 200
 
 
 def test_missing_ticket_is_404(client):
