@@ -11,9 +11,9 @@ def user_id(context, username):
 
 
 def insert_ticket(context, title, status="New", technician=None, priority="Normal",
-                  age_hours=0):
+                  age_hours=0, reporter="mohamed_osama"):
     import db
-    reporter = user_id(context, "mohamed_osama")
+    reporter = user_id(context, reporter)
     technician_id = user_id(context, technician) if technician else None
     created_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=age_hours)
     with context.app.app_context():
@@ -46,6 +46,11 @@ def step_login(context, username):
 @given('a new ticket "{title}" exists')
 def step_new_ticket(context, title):
     insert_ticket(context, title)
+
+
+@given('a ticket "{title}" was reported by "{username}"')
+def step_ticket_reported_by(context, title, username):
+    insert_ticket(context, title, reporter=username)
 
 
 @given('an urgent ticket "{title}" was reported {hours:d} hours ago')
@@ -106,6 +111,16 @@ def step_open_list(context):
     context.response = context.client.get("/")
 
 
+@when('I filter the ticket list by status "{status}"')
+def step_filter_list(context, status):
+    context.response = context.client.get(f"/?status={status}")
+
+
+@then('the filtered list shows "{title}"')
+def step_filtered_list(context, title):
+    assert title in context.response.get_data(as_text=True)
+
+
 @then('I see the message "{message}"')
 def step_message(context, message):
     assert message in context.response.get_data(as_text=True)
@@ -135,3 +150,19 @@ def step_list(context, title):
 @then('the ticket list does not show "{text}"')
 def step_list_without(context, text):
     assert text not in context.response.get_data(as_text=True)
+
+
+@when('I open ticket "{title}"')
+def step_open_ticket(context, title):
+    context.response = context.client.get(f"/tickets/{context.tickets[title]}")
+
+
+@then('I am blocked with status {code:d}')
+def step_blocked(context, code):
+    assert context.response.status_code == code
+
+
+@then('the ticket list shows "{first}" before "{second}"')
+def step_list_order(context, first, second):
+    page = context.client.get("/").get_data(as_text=True)
+    assert page.index(first) < page.index(second)
