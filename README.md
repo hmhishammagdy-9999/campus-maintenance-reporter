@@ -6,6 +6,9 @@ and assigns each ticket to **one** technician, and the technician moves it to Cl
 Team 14 · Agile Software Engineering (SET 312). Test data only.
 
 **Live demo:** https://mahmoud1425.pythonanywhere.com
+## Self-registration
+New visitors can create their own Reporter account — no admin needed:
+open the live site, follow "Create a reporter account" on the login page (or go to /register), pick a username, and you are logged in immediately. Usernames must be unique; new accounts always get the Reporter role.
 
 ## Roles
 | Role | Can do |
