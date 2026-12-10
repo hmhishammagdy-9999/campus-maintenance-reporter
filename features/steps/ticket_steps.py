@@ -50,7 +50,7 @@ def step_new_ticket(context, title):
 
 @given('a ticket "{title}" was reported by "{username}"')
 def step_ticket_reported_by(context, title, username):
-    insert_ticket(context, title, reporter=username)    
+    insert_ticket(context, title, reporter=username)
 
 
 @given('an urgent ticket "{title}" was reported {hours:d} hours ago')
