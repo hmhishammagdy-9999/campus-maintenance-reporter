@@ -5,7 +5,7 @@ room, category, description and an optional photo. The facilities dispatcher set
 and assigns each ticket to **one** technician, and the technician moves it to Closed.
 Team 14 · Agile Software Engineering (SET 312). Test data only.
 
-**Live app:** _paste your deployed URL here_
+**Live app:** https://mahmoud1425.pythonanywhere.com
 
 ## Roles
 | Role | Can do |
@@ -53,8 +53,9 @@ pytest --cov=src --cov-fail-under=80                 # unit + app tests (TDD)
 behave                                               # Gherkin scenarios (BDD)
 ```
 
-## Deploy (Render, free)
-New > Web Service > connect this repo > Runtime: Docker > deploy. Copy the URL into this README.
+## Deploy (PythonAnywhere, free)
+The app is live at https://mahmoud1425.pythonanywhere.com — see
+`docs/project/deployment-plan.md` for the setup and redeploy steps.
 
 ## Structure
 `src/` app code · `tests/` unit tests · `features/` Gherkin + steps ·
