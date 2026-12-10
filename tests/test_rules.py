@@ -127,3 +127,17 @@ def test_oversize_photo_is_rejected():
 
 def test_photo_at_exactly_max_size_is_allowed():
     assert rules.validate_photo("fault.png", rules.MAX_PHOTO_BYTES) == []
+
+
+def test_title_with_exactly_5_characters_is_accepted():
+    assert rules.validate_report("Light", "Electrical", "Main Building", "B204") == []
+
+
+def test_title_with_4_characters_is_rejected():
+    assert rules.validate_report("Ligh", "Electrical", "Main Building", "B204") == [
+        "Title must be at least 5 characters."
+    ]
+
+
+def test_photo_jpeg_is_accepted():
+    assert rules.validate_photo("fault.jpeg", 1024) == []
